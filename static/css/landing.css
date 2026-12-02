@@ -1,0 +1,238 @@
+/* ------------------------------------------------------------------ */
+/* Landing page — hero section                                         */
+/* Loaded after style.css, so these rules override the base hero.      */
+/* ------------------------------------------------------------------ */
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
+}
+
+.hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Badge */
+.hero .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    background: #eaf7f0;
+    color: #2d7a56;
+    border: 1px solid #c5e8d5;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    margin-bottom: 1.5rem;
+}
+
+.hero-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    margin-right: 2px;
+}
+
+/* Headline */
+.hero .hero-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 3.1rem);
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: #1b2340;
+    margin-bottom: 1.5rem;
+}
+
+.hero-title-accent { color: #1aa886; }
+
+/* Subtitle */
+.hero .hero-subtitle {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: #6b7280;
+    max-width: 420px;
+    margin: 0 auto 2.25rem;
+}
+
+/* Buttons */
+.hero .hero-actions {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+}
+
+.hero-btn {
+    display: inline-block;
+    background: #111827;
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.hero-btn:hover { background: #1f2937; }
+
+/* Dashboard preview card */
+.hero .hero-visual {
+    display: block;
+    width: 100%;
+}
+
+.dash-card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 1.5rem;
+    text-align: left;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.dash-dots {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.25rem;
+}
+
+.dash-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+}
+
+.dash-dot-red { background: #ff5f57; }
+.dash-dot-yellow { background: #febc2e; }
+.dash-dot-green { background: #28c840; }
+
+.dash-stat {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+}
+
+.dash-stat-label {
+    font-size: 0.75rem;
+    color: #9ca3af;
+}
+
+.dash-stat-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #111827;
+}
+
+.dash-stat-note {
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.dash-stat-note-down { color: #e5484d; }
+.dash-stat-note-up { color: #1aa886; }
+
+/* Category bars */
+.dash-bars {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1.25rem;
+}
+
+.dash-bar-row {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+    gap: 0;
+}
+
+.dash-bar-cat {
+    font-size: 0.85rem;
+    color: #374151;
+}
+
+.dash-bar-track {
+    height: 9px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.dash-bar {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.dash-bar-food { background: #f59e0b; }
+.dash-bar-travel { background: #3b82f6; }
+.dash-bar-bills { background: #8b5cf6; }
+
+/* ------------------------------------------------------------------ */
+/* Video modal ("See how it works")                                    */
+/* ------------------------------------------------------------------ */
+
+.video-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgba(15, 15, 15, 0.7);
+}
+
+.video-modal.is-open { display: flex; }
+
+.video-modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    background: #000;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.video-modal-close {
+    position: absolute;
+    top: -2.5rem;
+    right: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.video-modal-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.video-modal-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
