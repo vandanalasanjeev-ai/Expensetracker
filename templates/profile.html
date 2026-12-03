@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set initials = (user.name.split() | map('first') | map('upper') | list)[:2] | join %}
+
+<section class="profile-section">
+    <div class="profile-container">
+
+        <div class="profile-card user-card">
+            <div class="avatar">{{ initials }}</div>
+            <div class="user-details">
+                <h1 class="user-name">{{ user.name }}</h1>
+                <p class="user-email">{{ user.email }}</p>
+                <p class="user-meta">Member since {{ user.member_since }}</p>
+            </div>
+        </div>
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="auth-error">{{ message }}</div>
+        {% endfor %}
+
+        <div class="filter-bar">
+            <div class="preset-group">
+                {% for preset in presets %}
+                {% if preset.date_from %}
+                <a href="{{ url_for('profile', date_from=preset.date_from, date_to=preset.date_to) }}"
+                   class="preset-btn{{ ' active' if preset.active else '' }}">{{ preset.label }}</a>
+                {% else %}
+                <a href="{{ url_for('profile') }}"
+                   class="preset-btn{{ ' active' if preset.active else '' }}">{{ preset.label }}</a>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            {% set preset_active = presets | selectattr('active') | list | length > 0 %}
+            <form method="GET" action="{{ url_for('profile') }}"
+                  class="custom-range{{ ' active' if date_from and not preset_active else '' }}">
+                <input type="date" name="date_from" value="{{ date_from }}"
+                       class="form-input date-input" aria-label="From date">
+                <input type="date" name="date_to" value="{{ date_to }}"
+                       class="form-input date-input" aria-label="To date">
+                <button type="submit" class="btn-apply">Apply</button>
+            </form>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-label">Total spent</span>
+                <span class="stat-value">₹{{ "%.2f"|format(stats.total_spent) }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Transactions</span>
+                <span class="stat-value">{{ stats.transaction_count }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Top category</span>
+                <span class="stat-value">{{ stats.top_category }}</span>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="section-head">
+                <h2 class="section-title">Transaction history</h2>
+                <a href="{{ url_for('add_expense') }}" class="btn-add">Add Expense</a>
+            </div>
+            <table class="tx-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th class="amount-col">Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.date }}</td>
+                        <td>{{ expense.description or "" }}</td>
+                        <td><span class="badge badge-{{ expense.category | lower }}">{{ expense.category }}</span></td>
+                        <td class="amount-col">₹{{ "%.2f"|format(expense.amount) }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_expense', id=expense.id) }}" class="edit-link">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_expense', id=expense.id) }}"
+                                  style="display:inline" onsubmit="return confirm('Delete this expense?')">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="profile-card">
+            <h2 class="section-title">Category breakdown</h2>
+            {% for category in categories %}
+            <div class="category-row">
+                <div class="category-head">
+                    <span class="badge badge-{{ category.name | lower }}">{{ category.name }}</span>
+                    <span class="category-amount">₹{{ "%.2f"|format(category.amount) }}</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill {{ category.pct_class }}"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
