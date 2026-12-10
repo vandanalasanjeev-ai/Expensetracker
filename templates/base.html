@@ -22,7 +22,10 @@
                 {% if session.get("user_id") %}
                 <span class="nav-user">{{ session.get("user_name", "") }}</span>
                 <a href="{{ url_for('add_expense') }}">Add Expense</a>
-                <a href="{{ url_for('logout') }}">Logout</a>
+                <form method="POST" action="{{ url_for('logout') }}" class="nav-logout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="nav-logout">Logout</button>
+                </form>
                 {% else %}
                 <a href="{{ url_for('login') }}">Sign in</a>
                 <a href="{{ url_for('register') }}" class="nav-cta">Get started</a>

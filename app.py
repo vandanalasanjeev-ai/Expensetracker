@@ -4,7 +4,8 @@ import math
 import os
 import secrets
 import sqlite3
-from datetime import date, datetime
+import warnings
+from datetime import date, datetime, timedelta
 
 from flask import (
     Flask,
@@ -31,7 +32,21 @@ from database.queries import (
 from database.queries import delete_expense as delete_expense_record
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+
+_secret_key = os.environ.get("SECRET_KEY")
+if not _secret_key:
+    # No known fallback: a random key per process (sessions reset on restart).
+    warnings.warn("SECRET_KEY is not set; using a random key for this process.")
+    _secret_key = secrets.token_hex(32)
+app.secret_key = _secret_key
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+    MAX_CONTENT_LENGTH=64 * 1024,
+)
 
 EXPENSE_CATEGORIES = [
     "Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other",
@@ -41,6 +56,30 @@ DESCRIPTION_MAX_LENGTH = 200
 with app.app_context():
     init_db()
     seed_db()
+
+
+def _get_csrf_token():
+    """Return the session's CSRF token, creating it on first use."""
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(32)
+    return session["csrf_token"]
+
+
+app.jinja_env.globals["csrf_token"] = _get_csrf_token
+
+
+@app.before_request
+def _check_csrf():
+    """Reject any POST whose form token does not match the session token."""
+    if request.method != "POST":
+        return
+    # Tests bypass this unless they opt in with CSRF_ENFORCE_IN_TESTING.
+    if app.config.get("TESTING") and not app.config.get("CSRF_ENFORCE_IN_TESTING"):
+        return
+    expected = session.get("csrf_token", "")
+    submitted = request.form.get("csrf_token", "")
+    if not expected or not submitted or not hmac.compare_digest(submitted, expected):
+        abort(400)
 
 
 def _is_valid_email(email):
@@ -67,8 +106,7 @@ def landing():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":
-        session["csrf_token"] = secrets.token_hex(32)
-        return render_template("register.html", csrf_token=session["csrf_token"])
+        return render_template("register.html", csrf_token=_get_csrf_token())
 
     # CSRF check runs before anything else; nothing is inserted on failure.
     expected = session.get("csrf_token", "")
@@ -116,6 +154,8 @@ def login():
         flash("Invalid email or password.", "error")
         return render_template("login.html")
 
+    session.clear()  # drop pre-login state (prevents session fixation)
+    session.permanent = True
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
     return redirect(url_for("landing"), code=302)
@@ -135,7 +175,7 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("landing"), code=302)
@@ -349,4 +389,4 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)
